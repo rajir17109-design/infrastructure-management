@@ -1,0 +1,1145 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>SmartInfra – Admin Panel</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet"/>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"/>
+
+  <style>
+
+    /* ===== RESET ===== */
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    /* ===== VARIABLES ===== */
+    :root {
+      --bg-main:    #f4f6f9;
+      --bg-white:   #ffffff;
+      --sidebar-bg: blue;
+      --sidebar-hover:  #2a3a4e;
+      --sidebar-active: #2563eb;
+      --text-dark:   #1a1a2e;
+      --text-medium: #4b5563;
+      --text-light:  #9ca3af;
+      --border:  #e5e7eb;
+      --blue:    #2563eb;
+      --cyan:    #0891b2;
+      --green:   #16a34a;
+      --yellow:  #d97706;
+      --red:     #dc2626;
+      --shadow:  0 1px 3px rgba(0,0,0,0.08);
+      --shadow-md: 0 4px 12px rgba(0,0,0,0.1);
+    }
+
+    /* ===== BASE ===== */
+    body {
+      font-family: 'Inter', sans-serif;
+      background: var(--bg-main);
+      color: var(--text-dark);
+      font-size: 14px;
+      min-height: 100vh;
+    }
+
+    /* ===== LAYOUT ===== */
+    .layout {
+      display: flex;
+      min-height: 100vh;
+    }
+
+    /* ===== SIDEBAR ===== */
+    .sidebar {
+      width: 240px;
+      background: var(--sidebar-bg);
+      position: fixed;
+      top: 0;
+      left: 0;
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+      z-index: 100;
+    }
+
+    .sidebar-brand {
+      padding: 22px 20px;
+      border-bottom: 1px solid rgba(255,255,255,0.08);
+    }
+
+    .sidebar-brand h1 {
+      font-size: 17px;
+      font-weight: 700;
+      color: white;
+    }
+
+    .sidebar-brand p {
+      font-size: 11px;
+      color: rgba(255,255,255,0.4);
+      margin-top: 2px;
+    }
+
+    .sidebar-menu {
+      padding: 14px 10px;
+      flex: 1;
+    }
+
+    .menu-label {
+      font-size: 10px;
+      font-weight: 600;
+      color: rgba(255,255,255,0.3);
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      padding: 8px 10px 6px;
+    }
+
+    .menu-btn {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      width: 100%;
+      padding: 10px 12px;
+      border: none;
+      background: none;
+      border-radius: 7px;
+      color: rgba(255,255,255,0.55);
+      font-size: 13.5px;
+      font-family: 'Inter', sans-serif;
+      font-weight: 500;
+      cursor: pointer;
+      text-align: left;
+      transition: all 0.15s;
+      margin-bottom: 2px;
+    }
+
+    .menu-btn:hover {
+      background: var(--sidebar-hover);
+      color: white;
+    }
+
+    .menu-btn.active {
+      background: var(--sidebar-active);
+      color: white;
+    }
+
+    .sidebar-user {
+      padding: 14px 16px;
+      border-top: 1px solid rgba(255,255,255,0.08);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .avatar {
+      width: 34px;
+      height: 34px;
+      background: var(--blue);
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 14px;
+      font-weight: 700;
+      color: white;
+      flex-shrink: 0;
+    }
+
+    .avatar-name {
+      font-size: 13px;
+      font-weight: 600;
+      color: white;
+    }
+
+    .avatar-role {
+      font-size: 11px;
+      color: rgba(255,255,255,0.4);
+    }
+
+    /* ===== MAIN ===== */
+    .main {
+      margin-left: 240px;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* ===== TOPBAR ===== */
+    .topbar {
+      background: var(--bg-white);
+      border-bottom: 1px solid var(--border);
+      height: 58px;
+      padding: 0 28px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      position: sticky;
+      top: 0;
+      z-index: 50;
+    }
+
+    .topbar h2 {
+      font-size: 15px;
+      font-weight: 600;
+    }
+
+    .topbar p {
+      font-size: 12px;
+      color: var(--text-light);
+      margin-top: 1px;
+    }
+
+    .btn-logout {
+      padding: 7px 16px;
+      font-size: 13px;
+      font-family: 'Inter', sans-serif;
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      background: white;
+      color: var(--text-medium);
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+
+    .btn-logout:hover {
+      color: var(--red);
+      border-color: #fca5a5;
+      background: #fef2f2;
+    }
+
+    /* ===== CONTENT AREA ===== */
+    .content {
+      padding: 24px 28px;
+    }
+
+    .panel {
+      display: none;
+    }
+
+    .panel.active {
+      display: block;
+    }
+
+    /* ===== STAT CARDS ===== */
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 14px;
+      margin-bottom: 20px;
+    }
+
+    .stat-card {
+      background: white;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 18px 20px;
+      box-shadow: var(--shadow);
+    }
+
+    .stat-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      margin-bottom: 10px;
+    }
+
+    .stat-label {
+      font-size: 12px;
+      color: var(--text-medium);
+      font-weight: 500;
+    }
+
+    .stat-icon {
+      width: 34px;
+      height: 34px;
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 15px;
+    }
+
+    .bg-blue   { background: #eff6ff; }
+    .bg-yellow { background: #fffbeb; }
+    .bg-green  { background: #f0fdf4; }
+    .bg-red    { background: #fef2f2; }
+
+    .stat-number {
+      font-size: 26px;
+      font-weight: 700;
+      line-height: 1;
+    }
+
+    .stat-hint {
+      font-size: 11px;
+      color: var(--text-light);
+      margin-top: 4px;
+    }
+
+    /* ===== CARD ===== */
+    .card {
+      background: white;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      box-shadow: var(--shadow);
+    }
+
+    .card-header {
+      padding: 15px 20px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .card-header h3 {
+      font-size: 14px;
+      font-weight: 600;
+    }
+
+    .card-body {
+      padding: 18px 20px;
+    }
+
+    /* ===== CHARTS ===== */
+    .charts-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+      margin-bottom: 20px;
+    }
+
+    .bar-list {
+      display: flex;
+      flex-direction: column;
+      gap: 11px;
+    }
+
+    .bar-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .bar-name {
+      font-size: 12px;
+      color: var(--text-medium);
+      width: 110px;
+      flex-shrink: 0;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .bar-track {
+      flex: 1;
+      background: #f3f4f6;
+      border-radius: 4px;
+      height: 7px;
+      overflow: hidden;
+    }
+
+    .bar-fill {
+      height: 100%;
+      border-radius: 4px;
+      background: linear-gradient(to right, var(--blue), var(--cyan));
+      transition: width 0.5s ease;
+    }
+
+    .bar-count {
+      font-size: 12px;
+      font-weight: 600;
+      width: 20px;
+      text-align: right;
+    }
+
+    /* ===== TABLE ===== */
+    .table-wrap {
+      overflow-x: auto;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+
+    thead th {
+      text-align: left;
+      padding: 10px 16px;
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+      color: var(--text-light);
+      background: #f9fafb;
+      border-bottom: 1px solid var(--border);
+    }
+
+    tbody td {
+      padding: 11px 16px;
+      border-bottom: 1px solid #f3f4f6;
+      font-size: 13px;
+    }
+
+    tbody tr:last-child td {
+      border-bottom: none;
+    }
+
+    tbody tr:hover td {
+      background: #fafafa;
+    }
+
+    tbody tr.escalated td {
+      background: #fff5f5;
+    }
+
+    /* ===== BADGES ===== */
+    .badge {
+      display: inline-block;
+      padding: 3px 9px;
+      border-radius: 20px;
+      font-size: 11px;
+      font-weight: 600;
+    }
+
+    .s-submitted   { background: #f3f4f6; color: #6b7280; }
+    .s-review      { background: #fffbeb; color: #b45309; }
+    .s-progress    { background: #eff6ff; color: #1d4ed8; }
+    .s-resolved    { background: #f0fdf4; color: #15803d; }
+    .s-escalated   { background: #fef2f2; color: #b91c1c; }
+    .s-closed      { background: #f3f4f6; color: #9ca3af; }
+
+    .p-low      { background: #f0fdf4; color: #15803d; }
+    .p-medium   { background: #fffbeb; color: #b45309; }
+    .p-high     { background: #fff7ed; color: #c2410c; }
+    .p-critical { background: #fef2f2; color: #b91c1c; }
+
+    /* ===== BUTTONS ===== */
+    .btn-primary {
+      padding: 8px 18px;
+      background: var(--blue);
+      color: white;
+      border: none;
+      border-radius: 7px;
+      font-size: 13px;
+      font-weight: 600;
+      font-family: 'Inter', sans-serif;
+      cursor: pointer;
+    }
+
+    .btn-primary:hover {
+      background: #1d4ed8;
+    }
+
+    .btn-cancel {
+      padding: 8px 18px;
+      background: white;
+      color: var(--text-medium);
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      font-size: 13px;
+      font-family: 'Inter', sans-serif;
+      cursor: pointer;
+    }
+
+    .btn-cancel:hover {
+      background: #f9fafb;
+    }
+
+    .btn-update {
+      padding: 5px 11px;
+      background: white;
+      color: var(--blue);
+      border: 1px solid #bfdbfe;
+      border-radius: 6px;
+      font-size: 12px;
+      font-family: 'Inter', sans-serif;
+      cursor: pointer;
+    }
+
+    .btn-update:hover {
+      background: #eff6ff;
+    }
+
+    .btn-viewall {
+      font-size: 12px;
+      color: var(--blue);
+      background: none;
+      border: none;
+      cursor: pointer;
+      font-family: 'Inter', sans-serif;
+      font-weight: 500;
+    }
+
+    /* ===== FILTERS ===== */
+    .filters {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 14px;
+      flex-wrap: wrap;
+    }
+
+    .filter-select {
+      padding: 8px 12px;
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      font-size: 13px;
+      font-family: 'Inter', sans-serif;
+      background: white;
+      color: var(--text-dark);
+      outline: none;
+      cursor: pointer;
+    }
+
+    .filter-select:focus {
+      border-color: var(--blue);
+    }
+
+    /* ===== MAP ===== */
+    #adminMap {
+      height: 460px;
+      border-radius: 8px;
+    }
+
+    .map-legend {
+      padding: 12px 20px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    .legend-item {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12px;
+      color: var(--text-medium);
+    }
+
+    .legend-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+    }
+
+    /* ===== MODAL ===== */
+    .modal-bg {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.45);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 999;
+    }
+
+    .modal-bg.show {
+      display: flex;
+    }
+
+    .modal {
+      background: white;
+      border-radius: 12px;
+      padding: 26px 28px;
+      width: 100%;
+      max-width: 440px;
+      box-shadow: var(--shadow-md);
+    }
+
+    .modal h3 {
+      font-size: 16px;
+      font-weight: 600;
+      margin-bottom: 6px;
+    }
+
+    .modal-ticket {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--blue);
+      background: #eff6ff;
+      padding: 5px 10px;
+      border-radius: 6px;
+      display: inline-block;
+      margin-bottom: 18px;
+    }
+
+    .form-field {
+      margin-bottom: 14px;
+    }
+
+    .form-field label {
+      display: block;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-medium);
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+      margin-bottom: 6px;
+    }
+
+    .form-field select,
+    .form-field textarea {
+      width: 100%;
+      padding: 9px 12px;
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      font-size: 13px;
+      font-family: 'Inter', sans-serif;
+      color: var(--text-dark);
+      outline: none;
+      background: white;
+    }
+
+    .form-field select:focus,
+    .form-field textarea:focus {
+      border-color: var(--blue);
+    }
+
+    .form-field textarea {
+      resize: vertical;
+      min-height: 80px;
+    }
+
+    .modal-btns {
+      display: flex;
+      gap: 10px;
+      justify-content: flex-end;
+      margin-top: 18px;
+    }
+
+    /* ===== MISC ===== */
+    .empty {
+      text-align: center;
+      padding: 36px;
+      color: var(--text-light);
+      font-size: 13px;
+    }
+
+    .sla-red {
+      color: var(--red);
+      font-weight: 500;
+    }
+
+    @media (max-width: 768px) {
+      .sidebar { display: none; }
+      .main { margin-left: 0; }
+      .stats-grid { grid-template-columns: 1fr 1fr; }
+      .charts-row { grid-template-columns: 1fr; }
+    }
+
+  </style>
+</head>
+<body>
+
+<div class="layout">
+
+  <!-- SIDEBAR -->
+  <aside class="sidebar">
+    <div class="sidebar-brand">
+      <h1> SmartInfra</h1>
+      <p>Admin Dashboard</p>
+    </div>
+
+    <nav class="sidebar-menu">
+      <div class="menu-label">Menu</div>
+      <button class="menu-btn active" onclick="showPanel('overview', this)">
+         &nbsp; Overview
+      </button>
+      <button class="menu-btn" onclick="showPanel('complaints', this)">
+         &nbsp; All Complaints
+      </button>
+      <button class="menu-btn" onclick="showPanel('map', this)">
+         &nbsp; Map View
+      </button>
+    </nav>
+
+    <div class="sidebar-user">
+      <div class="avatar" id="avatarLetter">A</div>
+      <div>
+        <div class="avatar-name" id="navUser">Admin</div>
+        <div class="avatar-role">Administrator</div>
+      </div>
+    </div>
+  </aside>
+
+  <!-- MAIN -->
+  <div class="main">
+
+    <!-- TOPBAR -->
+    <header class="topbar">
+      <div>
+        <h2 id="pageTitle">Dashboard Overview</h2>
+        <p id="pageSubtitle">Welcome back! Here's what's happening today.</p>
+      </div>
+      <button class="btn-logout" onclick="logout()">Sign Out</button>
+    </header>
+
+    <!-- CONTENT -->
+    <div class="content">
+
+      <!-- OVERVIEW -->
+      <div id="overviewPanel" class="panel active">
+
+        <div class="stats-grid">
+          <div class="stat-card">
+            <div class="stat-top">
+              <span class="stat-label">Total Complaints</span>
+              <div class="stat-icon bg-blue"></div>
+            </div>
+            <div class="stat-number" id="s-total">—</div>
+            <div class="stat-hint">All time</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-top">
+              <span class="stat-label">Active</span>
+              <div class="stat-icon bg-yellow"></div>
+            </div>
+            <div class="stat-number" id="s-active">—</div>
+            <div class="stat-hint">Pending resolution</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-top">
+              <span class="stat-label">Resolved</span>
+              <div class="stat-icon bg-green"></div>
+            </div>
+            <div class="stat-number" id="s-resolved">—</div>
+            <div class="stat-hint">Successfully closed</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-top">
+              <span class="stat-label">Escalated</span>
+              <div class="stat-icon bg-red"></div>
+            </div>
+            <div class="stat-number" id="s-escalated" style="color: var(--red)">—</div>
+            <div class="stat-hint">Needs attention</div>
+          </div>
+        </div>
+
+        <div class="charts-row">
+          <div class="card">
+            <div class="card-header">
+              <h3>By Status</h3>
+            </div>
+            <div class="card-body">
+              <div class="bar-list" id="statusChart">
+                <div class="empty">Loading...</div>
+              </div>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-header">
+              <h3>By Category</h3>
+            </div>
+            <div class="card-body">
+              <div class="bar-list" id="categoryChart">
+                <div class="empty">Loading...</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <h3>Recent Complaints</h3>
+            <button class="btn-viewall" onclick="showPanel('complaints', document.querySelectorAll('.menu-btn')[1])">
+              View all →
+            </button>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Ticket ID</th>
+                  <th>Title</th>
+                  <th>Category</th>
+                  <th>Priority</th>
+                  <th>Status</th>
+                  <th>Date</th>
+                </tr>
+              </thead>
+              <tbody id="recentTable">
+                <tr><td colspan="6" class="empty">Loading...</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- ALL COMPLAINTS -->
+      <div id="complaintsPanel" class="panel">
+
+        <div class="filters">
+          <select class="filter-select" id="filterStatus" onchange="loadComplaints()">
+            <option value="">All Status</option>
+            <option value="submitted">Submitted</option>
+            <option value="under_review">Under Review</option>
+            <option value="in_progress">In Progress</option>
+            <option value="resolved">Resolved</option>
+            <option value="escalated">Escalated</option>
+            <option value="closed">Closed</option>
+          </select>
+          <select class="filter-select" id="filterPriority" onchange="loadComplaints()">
+            <option value="">All Priority</option>
+            <option value="critical">Critical</option>
+            <option value="high">High</option>
+            <option value="medium">Medium</option>
+            <option value="low">Low</option>
+          </select>
+        </div>
+
+        <div class="card">
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Ticket ID</th>
+                  <th>Title</th>
+                  <th>Submitted By</th>
+                  <th>Category</th>
+                  <th>Priority</th>
+                  <th>Status</th>
+                  <th>SLA Deadline</th>
+                  <th>Action</th>
+                </tr>
+              </thead>
+              <tbody id="allComplaintsTable">
+                <tr><td colspan="8" class="empty">Loading...</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- MAP -->
+      <div id="mapPanel" class="panel">
+        <div class="card">
+          <div class="card-header">
+            <h3>Complaints Map</h3>
+            <span style="font-size:12px; color:var(--text-light)">Click a pin to see details</span>
+          </div>
+          <div class="card-body" style="padding: 16px">
+            <div id="adminMap"></div>
+          </div>
+          <div class="map-legend">
+            <div class="legend-item"><div class="legend-dot" style="background:#6b7280"></div> Submitted</div>
+            <div class="legend-item"><div class="legend-dot" style="background:#d97706"></div> Under Review</div>
+            <div class="legend-item"><div class="legend-dot" style="background:#2563eb"></div> In Progress</div>
+            <div class="legend-item"><div class="legend-dot" style="background:#16a34a"></div> Resolved</div>
+            <div class="legend-item"><div class="legend-dot" style="background:#dc2626"></div> Escalated</div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<!-- MODAL -->
+<div class="modal-bg" id="modalOverlay">
+  <div class="modal">
+    <h3>Update Complaint Status</h3>
+    <input type="hidden" id="modalComplaintId"/>
+    <div class="modal-ticket" id="modalTicket"></div>
+
+    <div class="form-field">
+      <label>New Status</label>
+      <select id="modalStatus">
+        <option value="submitted">Submitted</option>
+        <option value="under_review">Under Review</option>
+        <option value="in_progress">In Progress</option>
+        <option value="resolved">Resolved</option>
+        <option value="closed">Closed</option>
+        <option value="escalated">Escalated</option>
+      </select>
+    </div>
+
+    <div class="form-field">
+      <label>Comment (Optional)</label>
+      <textarea id="modalComment" placeholder="Add a note about this update..."></textarea>
+    </div>
+
+    <div class="modal-btns">
+      <button class="btn-cancel" onclick="closeModal()">Cancel</button>
+      <button class="btn-primary" onclick="updateStatus()">Update Status</button>
+    </div>
+  </div>
+</div>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script>
+
+  const API = 'http://127.0.0.1:5000/api';
+  let adminMap = null;
+
+  const titles = {
+    overview:   { h: 'Dashboard Overview',  p: "Welcome back! Here's what's happening today." },
+    complaints: { h: 'All Complaints',       p: 'Manage and update complaint statuses.' },
+    map:        { h: 'Complaints Map',        p: 'Geographic view of all reported issues.' }
+  };
+
+  // ---- INIT ----
+  async function init() {
+    try {
+      const res  = await fetch(`${API}/me`, { credentials: 'include' });
+      const user = await res.json();
+      if (!user.id || user.role !== 'admin') {
+        window.location.href = 'index.html';
+        return;
+      }
+      document.getElementById('navUser').textContent      = user.full_name;
+      document.getElementById('avatarLetter').textContent = user.full_name.charAt(0).toUpperCase();
+      loadStats();
+      setInterval(loadStats, 30000); // auto refresh every 30s
+    } catch (e) {
+      window.location.href = 'index.html';
+    }
+  }
+
+  // ---- SWITCH PANELS ----
+  function showPanel(name, btn) {
+    document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+    document.querySelectorAll('.menu-btn').forEach(b => b.classList.remove('active'));
+    document.getElementById(name + 'Panel').classList.add('active');
+    if (btn) btn.classList.add('active');
+
+    document.getElementById('pageTitle').textContent    = titles[name].h;
+    document.getElementById('pageSubtitle').textContent = titles[name].p;
+
+    if (name === 'complaints') loadComplaints();
+    if (name === 'map')        setTimeout(initMap, 100);
+    if (name === 'overview')   loadStats();
+  }
+
+  // ---- LOAD STATS ----
+  async function loadStats() {
+    try {
+      const res  = await fetch(`${API}/admin/stats`, { credentials: 'include' });
+      const data = await res.json();
+
+      const statusMap = {};
+      data.status_counts.forEach(s => statusMap[s.status] = s.count);
+      const total    = Object.values(statusMap).reduce((a, b) => a + b, 0);
+      const resolved = (statusMap['resolved'] || 0) + (statusMap['closed'] || 0);
+      const active   = total - resolved;
+
+      document.getElementById('s-total').textContent     = total;
+      document.getElementById('s-active').textContent    = active;
+      document.getElementById('s-resolved').textContent  = resolved;
+      document.getElementById('s-escalated').textContent = data.escalated_count;
+
+      // Status bar chart
+      const maxS = Math.max(...data.status_counts.map(s => s.count), 1);
+      document.getElementById('statusChart').innerHTML = data.status_counts.map(s => `
+        <div class="bar-row">
+          <div class="bar-name">${s.status.replace('_', ' ')}</div>
+          <div class="bar-track">
+            <div class="bar-fill" style="width: ${s.count / maxS * 100}%"></div>
+          </div>
+          <div class="bar-count">${s.count}</div>
+        </div>
+      `).join('');
+
+      // Category bar chart
+      const maxC = Math.max(...data.category_counts.map(c => c.count), 1);
+      document.getElementById('categoryChart').innerHTML = data.category_counts.map(c => `
+        <div class="bar-row">
+          <div class="bar-name" title="${c.name}">${c.name.length > 14 ? c.name.slice(0, 14) + '…' : c.name}</div>
+          <div class="bar-track">
+            <div class="bar-fill" style="width: ${c.count / maxC * 100}%"></div>
+          </div>
+          <div class="bar-count">${c.count}</div>
+        </div>
+      `).join('');
+
+      // Recent complaints table
+      const compRes    = await fetch(`${API}/admin/complaints`, { credentials: 'include' });
+      const complaints = await compRes.json();
+
+      document.getElementById('recentTable').innerHTML = complaints.slice(0, 8).map(c => `
+        <tr class="${c.is_escalated && c.status !== 'resolved' ? 'escalated' : ''}">
+          <td><code style="font-size:12px; color:var(--blue)">${c.ticket_id}</code></td>
+          <td>${c.title}</td>
+          <td>${c.category_name}</td>
+          <td><span class="badge p-${c.priority}">${c.priority}</span></td>
+          <td><span class="badge ${statusClass(c.status)}">${c.status.replace('_', ' ')}</span></td>
+          <td style="color:var(--text-light)">${new Date(c.created_at).toLocaleDateString()}</td>
+        </tr>
+      `).join('') || '<tr><td colspan="6" class="empty">No complaints yet</td></tr>';
+
+    } catch (e) {
+      console.error(e);
+    }
+  }
+
+  // ---- LOAD ALL COMPLAINTS ----
+  async function loadComplaints() {
+    const status   = document.getElementById('filterStatus').value;
+    const priority = document.getElementById('filterPriority').value;
+
+    let url = `${API}/admin/complaints?`;
+    if (status)   url += `status=${status}&`;
+    if (priority) url += `priority=${priority}`;
+
+    try {
+      const res        = await fetch(url, { credentials: 'include' });
+      const complaints = await res.json();
+      const tbody      = document.getElementById('allComplaintsTable');
+
+      if (!complaints.length) {
+        tbody.innerHTML = '<tr><td colspan="8" class="empty">No complaints found</td></tr>';
+        return;
+      }
+
+      tbody.innerHTML = complaints.map(c => `
+        <tr class="${c.is_escalated && c.status !== 'resolved' ? 'escalated' : ''}">
+          <td><code style="font-size:11px; color:var(--blue)">${c.ticket_id}</code></td>
+          <td style="max-width:150px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap" title="${c.title}">${c.title}</td>
+          <td>
+            ${c.user_name}
+            <br>
+            <span style="font-size:11px; color:var(--text-light)">${c.user_email}</span>
+          </td>
+          <td>${c.category_name}</td>
+          <td><span class="badge p-${c.priority}">${c.priority}</span></td>
+          <td><span class="badge ${statusClass(c.status)}">${c.status.replace('_', ' ')}</span></td>
+          <td class="${slaBreached(c.sla_deadline) ? 'sla-red' : ''}" style="font-size:12px">
+            ${c.sla_deadline || '—'}
+          </td>
+          <td>
+            <button class="btn-update" onclick="openModal(${c.id}, '${c.ticket_id}', '${c.status}')">
+              Update
+            </button>
+          </td>
+        </tr>
+      `).join('');
+
+    } catch (e) {
+      console.error(e);
+    }
+  }
+
+  // ---- MAP ----
+  async function initMap() {
+    if (adminMap) { adminMap.invalidateSize(); return; }
+
+      adminMap = L.map('adminMap').setView([13.0827, 80.2707], 13);  
+      L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+      attribution: '© OpenStreetMap contributors'
+    }).addTo(adminMap);
+
+    const colors = {
+      submitted:    '#6b7280',
+      under_review: '#d97706',
+      in_progress:  '#2563eb',
+      resolved:     '#16a34a',
+      escalated:    '#dc2626',
+      closed:       '#9ca3af'
+    };
+
+    try {
+      const res        = await fetch(`${API}/admin/map`, { credentials: 'include' });
+      const complaints = await res.json();
+
+      complaints.forEach(c => {
+        const color = colors[c.status] || '#6b7280';
+        L.circleMarker([c.latitude, c.longitude], {
+          radius: 9,
+          fillColor: color,
+          color: 'white',
+          weight: 2,
+          fillOpacity: 0.85
+        })
+        .addTo(adminMap)
+        .bindPopup(`
+          <div style="font-family:Inter,sans-serif; font-size:13px; min-width:180px; line-height:1.7">
+            <strong>${c.ticket_id}</strong><br>
+            ${c.title}<br>
+            <span style="color:#6b7280">${c.category_name}</span><br>
+            Status: <strong style="color:${color}">${c.status}</strong>
+            ${c.location_address ? `<br>📍 ${c.location_address}` : ''}
+          </div>
+        `);
+      });
+
+      if (complaints.length > 0) {
+        adminMap.fitBounds(
+          L.latLngBounds(complaints.map(c => [c.latitude, c.longitude])),
+          { padding: [40, 40] }
+        );
+      }
+    } catch (e) {
+      console.error(e);
+    }
+  }
+
+  // ---- MODAL ----
+  function openModal(id, ticketId, currentStatus) {
+    document.getElementById('modalComplaintId').value = id;
+    document.getElementById('modalTicket').textContent = ticketId;
+    document.getElementById('modalStatus').value       = currentStatus;
+    document.getElementById('modalComment').value      = '';
+    document.getElementById('modalOverlay').classList.add('show');
+  }
+
+  function closeModal() {
+    document.getElementById('modalOverlay').classList.remove('show');
+  }
+
+  async function updateStatus() {
+    const id      = document.getElementById('modalComplaintId').value;
+    const status  = document.getElementById('modalStatus').value;
+    const comment = document.getElementById('modalComment').value;
+
+    try {
+      const res  = await fetch(`${API}/admin/complaints/${id}/status`, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        credentials: 'include',
+        body: JSON.stringify({ status, comment })
+      });
+      const data = await res.json();
+      if (!res.ok) { alert(data.error); return; }
+      closeModal();
+      loadComplaints();
+      loadStats();
+    } catch (e) {
+      alert('Update failed. Please try again.');
+    }
+  }
+
+  document.getElementById('modalOverlay').addEventListener('click', function (e) {
+    if (e.target === this) closeModal();
+  });
+
+  // ---- HELPERS ----
+  function statusClass(status) {
+    const map = {
+      submitted:    's-submitted',
+      under_review: 's-review',
+      in_progress:  's-progress',
+      resolved:     's-resolved',
+      escalated:    's-escalated',
+      closed:       's-closed'
+    };
+    return map[status] || 's-submitted';
+  }
+
+  function slaBreached(date) {
+    if (!date) return false;
+    return new Date(date) < new Date();
+  }
+
+  async function logout() {
+    await fetch(`${API}/logout`, { method: 'POST', credentials: 'include' });
+    window.location.href = 'index.html';
+  }
+
+  init();
+
+</script>
+</body>
+</html>

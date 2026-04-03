@@ -1,0 +1,600 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>SmartInfra – Login</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet"/>
+
+  <style>
+
+    /* ===== RESET ===== */
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    /* ===== VARIABLES ===== */
+    :root {
+      --bg:       #f4f6f9;
+      --white:    #ffffff;
+      --blue:     #2563eb;
+      --blue-dark:#1d4ed8;
+      --text:     #1a1a2e;
+      --medium:   #4b5563;
+      --light:    #9ca3af;
+      --border:   #e5e7eb;
+      --green:    #16a34a;
+      --red:      #dc2626;
+      --shadow:   0 1px 3px rgba(0,0,0,0.08);
+      --shadow-md:0 8px 24px rgba(0,0,0,0.1);
+    }
+
+    /* ===== BASE ===== */
+    body {
+      font-family: 'Inter', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    /* ===== WRAPPER ===== */
+    .wrapper {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      max-width: 900px;
+      width: 100%;
+      background: var(--white);
+      border-radius: 16px;
+      box-shadow: var(--shadow-md);
+      overflow: hidden;
+      border: 1px solid var(--border);
+    }
+
+    /* ===== LEFT PANEL ===== */
+    .left-panel {
+      background: blue;
+      padding: 48px 40px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+
+    .brand {
+      margin-bottom: 40px;
+    }
+
+    .brand-icon {
+      font-size: 36px;
+      margin-bottom: 12px;
+    }
+
+    .brand h1 {
+      font-size: 22px;
+      font-weight: 700;
+      color: white;
+      margin-bottom: 6px;
+    }
+
+    .brand p {
+      font-size: 13px;
+      color: whitesmoke;
+      line-height: 1.5;
+    }
+
+    .features {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .feature-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+    }
+
+    .feature-icon {
+      width: 32px;
+      height: 32px;
+      background: whitesmoke;
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 14px;
+      flex-shrink: 0;
+    }
+
+    .feature-text h4 {
+      font-size: 13px;
+      font-weight: 600;
+      color: white;
+      margin-bottom: 2px;
+    }
+
+    .feature-text p {
+      font-size: 12px;
+      color: rgba(255,255,255,0.4);
+    }
+
+    /* ===== RIGHT PANEL ===== */
+    .right-panel {
+      padding: 48px 40px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+
+    .right-panel h2 {
+      font-size: 22px;
+      font-weight: 700;
+      margin-bottom: 6px;
+    }
+
+    .right-panel .subtitle {
+      font-size: 13px;
+      color: var(--light);
+      margin-bottom: 28px;
+    }
+
+    /* ===== TABS ===== */
+    .tabs {
+      display: flex;
+      background: var(--bg);
+      border-radius: 8px;
+      padding: 3px;
+      margin-bottom: 24px;
+      border: 1px solid var(--border);
+    }
+
+    .tab-btn {
+      flex: 1;
+      padding: 9px;
+      border: none;
+      border-radius: 6px;
+      background: none;
+      font-size: 13px;
+      font-weight: 600;
+      font-family: 'Inter', sans-serif;
+      color: var(--light);
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+
+    .tab-btn.active {
+      background: var(--white);
+      color: var(--blue);
+      box-shadow: var(--shadow);
+    }
+
+    /* ===== FORM PANELS ===== */
+    .form-panel {
+      display: none;
+    }
+
+    .form-panel.active {
+      display: block;
+    }
+
+    /* ===== FORM ELEMENTS ===== */
+    .form-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    .field {
+      margin-bottom: 14px;
+    }
+
+    .field label {
+      display: block;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--medium);
+      margin-bottom: 6px;
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+    }
+
+    .field input {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      font-size: 13px;
+      font-family: 'Inter', sans-serif;
+      color: var(--text);
+      background: white;
+      outline: none;
+      transition: border-color 0.15s;
+    }
+
+    .field input:focus {
+      border-color: var(--blue);
+    }
+
+    /* ===== SUBMIT BUTTON ===== */
+    .btn-submit {
+      width: 100%;
+      padding: 11px;
+      background: var(--blue);
+      color: white;
+      border: none;
+      border-radius: 7px;
+      font-size: 14px;
+      font-weight: 600;
+      font-family: 'Inter', sans-serif;
+      cursor: pointer;
+      margin-top: 4px;
+      transition: background 0.15s;
+    }
+
+    .btn-submit:hover {
+      background: var(--blue-dark);
+    }
+
+    .btn-submit:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+
+    /* ===== ALERT ===== */
+    .alert {
+      padding: 10px 14px;
+      border-radius: 7px;
+      font-size: 13px;
+      margin-bottom: 16px;
+      display: none;
+    }
+
+    .alert.error {
+      background: #fef2f2;
+      border: 1px solid #fecaca;
+      color: var(--red);
+    }
+
+    .alert.success {
+      background: #f0fdf4;
+      border: 1px solid #bbf7d0;
+      color: var(--green);
+    }
+
+    /* ===== RESPONSIVE ===== */
+    @media (max-width: 640px) {
+      .wrapper {
+        grid-template-columns: 1fr;
+      }
+
+      .left-panel {
+        display: none;
+      }
+
+      .right-panel {
+        padding: 32px 24px;
+      }
+    }
+
+  </style>
+</head>
+<body>
+
+  <div class="wrapper">
+
+    <!-- LEFT PANEL -->
+    <div class="left-panel">
+      <div class="brand">
+        <div class="brand-icon">
+          <svg width="80" height="80" viewBox="0 0 120 120"
+     fill="none" stroke="black" stroke-width="3"
+     stroke-linecap="round" stroke-linejoin="round">
+
+  <!-- Main Building -->
+  <rect x="30" y="20" width="60" height="80"/>
+
+  <!-- Door -->
+  <rect x="55" y="70" width="10" height="30"/>
+
+  <!-- Windows -->
+  <rect x="40" y="35" width="10" height="10"/>
+  <rect x="70" y="35" width="10" height="10"/>
+  <rect x="40" y="55" width="10" height="10"/>
+  <rect x="70" y="55" width="10" height="10"/>
+
+</svg>
+        </div>
+        <h1>SmartInfra</h1>
+        <p>Smart Infrastructure Monitoring System for public complaint management.</p>
+      </div>
+
+      <div class="features">
+        <div class="feature-item">
+          <div class="feature-icon">
+            <svg width="80" height="80" viewBox="0 0 100 100"
+     fill="none" stroke="black" stroke-width="3"
+     stroke-linecap="round" stroke-linejoin="round" >
+
+  <!-- Pin Shape -->
+  <path d="M50 90 
+           C50 90, 20 60, 20 40
+           A30 30 0 1 1 80 40
+           C80 60, 50 90, 50 90 Z"/>
+
+  <!-- Inner Circle -->
+  <circle cx="50" cy="40" r="10"/>
+
+</svg>
+          </div>
+          <div class="feature-text">
+            <h4>Geo-tagged Complaints</h4>
+            <p>Pin issues directly on the map</p>
+          </div>
+        </div>
+        <div class="feature-item">
+          <div class="feature-icon">
+            <svg width="90" height="90" viewBox="0 0 120 120" fill="none" stroke="black" stroke-width="4">
+  <!-- Phone -->
+  <rect x="10" y="10" width="60" height="100" rx="10"/>
+  <circle cx="40" cy="95" r="3" fill="black"/>
+
+  <!-- Chart -->
+  <rect x="20" y="60" width="8" height="20"/>
+  <rect x="35" y="50" width="8" height="30"/>
+  <rect x="50" y="40" width="8" height="40"/>
+
+  <!-- Robot Head -->
+  <rect x="80" y="30" width="30" height="25" rx="5"/>
+  <circle cx="90" cy="42" r="2" fill="black"/>
+  <circle cx="100" cy="42" r="2" fill="black"/>
+  <line x1="95" y1="30" x2="95" y2="20"/>
+  <circle cx="95" cy="18" r="2" fill="black"/>
+</svg>
+          </div>
+          <div class="feature-text">
+            <h4>AI Prediction</h4>
+            <p>Estimated resolution time using AI</p>
+          </div>
+        </div>
+        <div class="feature-item">
+          <div class="feature-icon">
+            <svg width="80" height="80" viewBox="0 0 100 100" fill="none" stroke="black" stroke-width="4">
+  <!-- Bars -->
+  <rect x="10" y="50" width="10" height="30"/>
+  <rect x="30" y="40" width="10" height="40"/>
+  <rect x="50" y="30" width="10" height="50"/>
+
+  <!-- Up Arrow -->
+  <polyline points="10,60 40,30 70,40"/>
+  <polyline points="65,35 70,40 75,35"/>
+
+  <!-- Clock -->
+  <circle cx="75" cy="70" r="15"/>
+  <line x1="75" y1="70" x2="75" y2="62"/>
+  <line x1="75" y1="70" x2="82" y2="70"/>
+</svg>
+          </div>
+          <div class="feature-text">
+            <h4>Real-time Updates</h4>
+            <p>Get notified on every status change</p>
+          </div>
+        </div>
+        <div class="feature-item">
+          <div class="feature-icon">
+           <svg width="80" height="80" viewBox="0 0 120 120" 
+     fill="none" stroke="black" stroke-width="4" 
+     stroke-linecap="round" stroke-linejoin="round">
+
+  <!-- Document -->
+  <rect x="20" y="15" width="60" height="80" rx="8"/>
+  <line x1="30" y1="40" x2="70" y2="40"/>
+  <line x1="30" y1="50" x2="70" y2="50"/>
+
+  <!-- Warning Circle -->
+  <circle cx="50" cy="75" r="10"/>
+  <line x1="50" y1="70" x2="50" y2="78"/>
+  <circle cx="50" cy="83" r="1.5" fill="black"/>
+
+  <!-- Escalation Arrow -->
+  <line x1="95" y1="85" x2="95" y2="40"/>
+  <polyline points="85,50 95,40 105,50"/>
+
+</svg> 
+          </div>
+          <div class="feature-text">
+            <h4>Auto Escalation</h4>
+            <p>SLA-based automatic escalation</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- RIGHT PANEL -->
+    <div class="right-panel">
+
+      <h2>Welcome back</h2>
+      <p class="subtitle">Sign in to your account or create a new one</p>
+
+      <!-- TABS -->
+      <div class="tabs">
+        <button class="tab-btn active" onclick="switchTab('login')">Login</button>
+        <button class="tab-btn" onclick="switchTab('register')">Register</button>
+      </div>
+
+      <!-- ALERT -->
+      <div id="alertBox" class="alert"></div>
+
+      <!-- LOGIN FORM -->
+      <div id="loginPanel" class="form-panel active">
+        <div class="field">
+          <label>Email Address</label>
+          <input type="email" id="loginEmail" placeholder="you@example.com"/>
+        </div>
+        <div class="field">
+          <label>Password</label>
+          <input type="password" id="loginPassword" placeholder="Enter your password"/>
+        </div>
+        <button class="btn-submit" onclick="handleLogin()">Sign In</button>
+      </div>
+
+      <!-- REGISTER FORM -->
+      <div id="registerPanel" class="form-panel">
+        <div class="form-row">
+          <div class="field">
+            <label>Full Name</label>
+            <input type="text" id="regName" placeholder="John Doe"/>
+          </div>
+          <div class="field">
+            <label>Phone Number</label>
+            <input type="tel" id="regPhone" placeholder="+91 9876543210"/>
+          </div>
+        </div>
+        <div class="field">
+          <label>Email Address</label>
+          <input type="email" id="regEmail" placeholder="you@example.com"/>
+        </div>
+        <div class="field">
+          <label>Password</label>
+          <input type="password" id="regPassword" placeholder="Minimum 6 characters"/>
+        </div>
+        <button class="btn-submit" onclick="handleRegister()">Create Account</button>
+      </div>
+
+    </div>
+  </div>
+
+  <script>
+
+    const API = 'http://127.0.0.1:5000/api';
+
+    // If already logged in, redirect
+    fetch(`${API}/me`, { credentials: 'include' })
+      .then(r => r.json())
+      .then(data => {
+        if (data.id) {
+          window.location.href = data.role === 'admin' ? 'admin.html' : 'dashboard.html';
+        }
+      })
+      .catch(() => {});
+
+    // Switch between login and register tabs
+    function switchTab(tab) {
+      document.querySelectorAll('.tab-btn').forEach((btn, i) => {
+        btn.classList.toggle('active', (tab === 'login' && i === 0) || (tab === 'register' && i === 1));
+      });
+      document.getElementById('loginPanel').classList.toggle('active', tab === 'login');
+      document.getElementById('registerPanel').classList.toggle('active', tab === 'register');
+      hideAlert();
+    }
+
+    function showAlert(msg, type) {
+      const el = document.getElementById('alertBox');
+      el.textContent = msg;
+      el.className = `alert ${type}`;
+      el.style.display = 'block';
+    }
+
+    function hideAlert() {
+      document.getElementById('alertBox').style.display = 'none';
+    }
+
+    // Handle login
+    async function handleLogin() {
+      const email    = document.getElementById('loginEmail').value.trim();
+      const password = document.getElementById('loginPassword').value;
+
+      if (!email || !password) {
+        return showAlert('Please fill in all fields.', 'error');
+      }
+
+      const btn = event.target;
+      btn.disabled    = true;
+      btn.textContent = 'Signing in...';
+
+      try {
+        const res  = await fetch(`${API}/login`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          credentials: 'include',
+          body: JSON.stringify({ email, password })
+        });
+        const data = await res.json();
+
+        if (!res.ok) {
+          showAlert(data.error, 'error');
+          return;
+        }
+
+        showAlert('Login successful! Redirecting...', 'success');
+        setTimeout(() => {
+          window.location.href = data.user.role === 'admin' ? 'admin.html' : 'dashboard.html';
+        }, 800);
+
+      } catch (e) {
+        showAlert('Connection error. Make sure Flask is running.', 'error');
+      } finally {
+        btn.disabled    = false;
+        btn.textContent = 'Sign In';
+      }
+    }
+
+    // Handle register
+    async function handleRegister() {
+      const full_name = document.getElementById('regName').value.trim();
+      const email     = document.getElementById('regEmail').value.trim();
+      const password  = document.getElementById('regPassword').value;
+      const phone     = document.getElementById('regPhone').value.trim();
+
+      if (!full_name || !email || !password) {
+        return showAlert('Please fill in all required fields.', 'error');
+      }
+
+      if (password.length < 6) {
+        return showAlert('Password must be at least 6 characters.', 'error');
+      }
+
+      const btn = event.target;
+      btn.disabled    = true;
+      btn.textContent = 'Creating account...';
+
+      try {
+        const res  = await fetch(`${API}/register`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          credentials: 'include',
+          body: JSON.stringify({ full_name, email, password, phone })
+        });
+        const data = await res.json();
+
+        if (!res.ok) {
+          showAlert(data.error, 'error');
+          return;
+        }
+
+        showAlert('Account created! Redirecting...', 'success');
+        setTimeout(() => window.location.href = 'dashboard.html', 800);
+
+      } catch (e) {
+        showAlert('Connection error. Make sure Flask is running.', 'error');
+      } finally {
+        btn.disabled    = false;
+        btn.textContent = 'Create Account';
+      }
+    }
+
+    // Enter key support
+    document.addEventListener('keydown', function(e) {
+      if (e.key !== 'Enter') return;
+      const loginActive = document.getElementById('loginPanel').classList.contains('active');
+      if (loginActive) handleLogin();
+      else handleRegister();
+    });
+
+  </script>
+</body>
+</html>

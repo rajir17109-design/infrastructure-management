@@ -1,0 +1,1210 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>SmartInfra – Dashboard</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet"/>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"/>
+
+  <style>
+
+    /* ===== RESET ===== */
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    /* ===== VARIABLES ===== */
+    :root {
+      --bg:       #f4f6f9;
+      --white:    #ffffff;
+      --sidebar:  blue;
+      --sidebar-hover:  #2a3a4e;
+      --sidebar-active: #2563eb;
+      --text:     #1a1a2e;
+      --medium:   #4b5563;
+      --light:    #9ca3af;
+      --border:   #e5e7eb;
+      --blue:     #2563eb;
+      --cyan:     #0891b2;
+      --green:    #16a34a;
+      --yellow:   #d97706;
+      --red:      #dc2626;
+      --shadow:   0 1px 3px rgba(0,0,0,0.08);
+      --shadow-md:0 4px 12px rgba(0,0,0,0.1);
+    }
+
+    /* ===== BASE ===== */
+    body {
+      font-family: 'Inter', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      font-size: 14px;
+      min-height: 100vh;
+    }
+
+    /* ===== LAYOUT ===== */
+    .layout {
+      display: flex;
+      min-height: 100vh;
+    }
+
+    /* ===== SIDEBAR ===== */
+    .sidebar {
+      width: 240px;
+      background: var(--sidebar);
+      position: fixed;
+      top: 0;
+      left: 0;
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+      z-index: 100;
+    }
+
+    .sidebar-brand {
+      padding: 22px 20px;
+      border-bottom: 1px solid rgba(255,255,255,0.08);
+    }
+
+    .sidebar-brand h1 {
+      font-size: 17px;
+      font-weight: 700;
+      color: white;
+    }
+
+    .sidebar-brand p {
+      font-size: 11px;
+      color: rgba(255,255,255,0.4);
+      margin-top: 2px;
+    }
+
+    .sidebar-menu {
+      padding: 14px 10px;
+      flex: 1;
+    }
+
+    .menu-label {
+      font-size: 10px;
+      font-weight: 600;
+      color: rgba(255,255,255,0.3);
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      padding: 8px 10px 6px;
+    }
+
+    .menu-btn {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      width: 100%;
+      padding: 10px 12px;
+      border: none;
+      background: none;
+      border-radius: 7px;
+      color: rgba(255,255,255,0.55);
+      font-size: 13.5px;
+      font-family: 'Inter', sans-serif;
+      font-weight: 500;
+      cursor: pointer;
+      text-align: left;
+      transition: all 0.15s;
+      margin-bottom: 2px;
+    }
+
+    .menu-btn:hover {
+      background: var(--sidebar-hover);
+      color: white;
+    }
+
+    .menu-btn.active {
+      background: var(--sidebar-active);
+      color: white;
+    }
+
+    .sidebar-user {
+      padding: 14px 16px;
+      border-top: 1px solid rgba(255,255,255,0.08);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .avatar {
+      width: 34px;
+      height: 34px;
+      background: var(--blue);
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 14px;
+      font-weight: 700;
+      color: white;
+      flex-shrink: 0;
+    }
+
+    .avatar-name {
+      font-size: 13px;
+      font-weight: 600;
+      color: white;
+    }
+
+    .avatar-role {
+      font-size: 11px;
+      color: rgba(255,255,255,0.4);
+    }
+
+    /* ===== MAIN ===== */
+    .main {
+      margin-left: 240px;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* ===== TOPBAR ===== */
+    .topbar {
+      background: var(--white);
+      border-bottom: 1px solid var(--border);
+      height: 58px;
+      padding: 0 28px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      position: sticky;
+      top: 0;
+      z-index: 50;
+    }
+
+    .topbar h2 {
+      font-size: 15px;
+      font-weight: 600;
+    }
+
+    .topbar p {
+      font-size: 12px;
+      color: var(--light);
+      margin-top: 1px;
+    }
+
+    .topbar-right {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .notif-btn {
+      position: relative;
+      background: none;
+      border: none;
+      font-size: 18px;
+      cursor: pointer;
+      padding: 4px;
+    }
+
+    .notif-badge {
+      position: absolute;
+      top: -2px;
+      right: -2px;
+      background: var(--red);
+      color: white;
+      font-size: 10px;
+      font-weight: 700;
+      border-radius: 50%;
+      width: 16px;
+      height: 16px;
+      display: none;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .btn-logout {
+      padding: 7px 16px;
+      font-size: 13px;
+      font-family: 'Inter', sans-serif;
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      background: white;
+      color: var(--medium);
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+
+    .btn-logout:hover {
+      color: var(--red);
+      border-color: #fca5a5;
+      background: #fef2f2;
+    }
+
+    /* ===== CONTENT ===== */
+    .content {
+      padding: 24px 28px;
+    }
+
+    .panel {
+      display: none;
+    }
+
+    .panel.active {
+      display: block;
+    }
+
+    /* ===== STATS ===== */
+    .stats-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 14px;
+      margin-bottom: 20px;
+    }
+
+    .stat-card {
+      background: white;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 18px 20px;
+      box-shadow: var(--shadow);
+      text-align: center;
+    }
+
+    .stat-number {
+      font-size: 28px;
+      font-weight: 700;
+    }
+
+    .stat-label {
+      font-size: 12px;
+      color: var(--light);
+      margin-top: 4px;
+    }
+
+    /* ===== CARD ===== */
+    .card {
+      background: white;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      box-shadow: var(--shadow);
+    }
+
+    .card-header {
+      padding: 15px 20px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .card-header h3 {
+      font-size: 14px;
+      font-weight: 600;
+    }
+
+    .card-header p {
+      font-size: 12px;
+      color: var(--light);
+      margin-top: 2px;
+    }
+
+    .card-body {
+      padding: 20px;
+    }
+
+    /* ===== FORM ===== */
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+    }
+
+    .form-full {
+      grid-column: 1 / -1;
+    }
+
+    .field {
+      margin-bottom: 0;
+    }
+
+    .field label {
+      display: block;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--medium);
+      margin-bottom: 6px;
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+    }
+
+    .field input,
+    .field select,
+    .field textarea {
+      width: 100%;
+      padding: 9px 12px;
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      font-size: 13px;
+      font-family: 'Inter', sans-serif;
+      color: var(--text);
+      background: white;
+      outline: none;
+      transition: border-color 0.15s;
+    }
+
+    .field input:focus,
+    .field select:focus,
+    .field textarea:focus {
+      border-color: var(--blue);
+    }
+
+    .field textarea {
+      resize: vertical;
+      min-height: 90px;
+    }
+
+    /* ===== MAP ===== */
+    #pickMap {
+      height: 240px;
+      border-radius: 7px;
+      border: 1px solid var(--border);
+      margin-top: 8px;
+    }
+
+    #locationDisplay {
+      font-size: 12px;
+      color: var(--blue);
+      margin-top: 6px;
+    }
+
+    /* ===== UPLOAD ===== */
+    .upload-box {
+      border: 2px dashed var(--border);
+      border-radius: 8px;
+      padding: 18px;
+      text-align: center;
+      cursor: pointer;
+      transition: border-color 0.15s;
+      background: #fafafa;
+    }
+
+    .upload-box:hover {
+      border-color: var(--blue);
+      background: #eff6ff;
+    }
+
+    .upload-box input {
+      display: none;
+    }
+
+    .upload-box .upload-icon {
+      font-size: 20px;
+      margin-bottom: 4px;
+    }
+
+    .upload-box .upload-text {
+      font-size: 13px;
+      color: var(--medium);
+    }
+
+    .upload-box .upload-hint {
+      font-size: 11px;
+      color: var(--light);
+      margin-top: 2px;
+    }
+
+    /* ===== BUTTONS ===== */
+    .btn-primary {
+      padding: 10px 22px;
+      background: var(--blue);
+      color: white;
+      border: none;
+      border-radius: 7px;
+      font-size: 13px;
+      font-weight: 600;
+      font-family: 'Inter', sans-serif;
+      cursor: pointer;
+      transition: background 0.15s;
+    }
+
+    .btn-primary:hover {
+      background: #1d4ed8;
+    }
+
+    .btn-primary:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+
+    /* ===== ALERT ===== */
+    .alert {
+      padding: 10px 14px;
+      border-radius: 7px;
+      font-size: 13px;
+      margin-bottom: 16px;
+      display: none;
+    }
+
+    .alert.error {
+      background: #fef2f2;
+      border: 1px solid #fecaca;
+      color: var(--red);
+    }
+
+    .alert.success {
+      background: #f0fdf4;
+      border: 1px solid #bbf7d0;
+      color: var(--green);
+    }
+
+    /* ===== TABLE ===== */
+    .table-wrap {
+      overflow-x: auto;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+
+    thead th {
+      text-align: left;
+      padding: 10px 16px;
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+      color: var(--light);
+      background: #f9fafb;
+      border-bottom: 1px solid var(--border);
+    }
+
+    tbody td {
+      padding: 11px 16px;
+      border-bottom: 1px solid #f3f4f6;
+      font-size: 13px;
+    }
+
+    tbody tr:last-child td {
+      border-bottom: none;
+    }
+
+    tbody tr:hover td {
+      background: #fafafa;
+    }
+
+    /* ===== BADGES ===== */
+    .badge {
+      display: inline-block;
+      padding: 3px 9px;
+      border-radius: 20px;
+      font-size: 11px;
+      font-weight: 600;
+    }
+
+    .s-submitted   { background: #f3f4f6; color: #6b7280; }
+    .s-review      { background: #fffbeb; color: #b45309; }
+    .s-progress    { background: #eff6ff; color: #1d4ed8; }
+    .s-resolved    { background: #f0fdf4; color: #15803d; }
+    .s-escalated   { background: #fef2f2; color: #b91c1c; }
+    .s-closed      { background: #f3f4f6; color: #9ca3af; }
+
+    .p-low      { background: #f0fdf4; color: #15803d; }
+    .p-medium   { background: #fffbeb; color: #b45309; }
+    .p-high     { background: #fff7ed; color: #c2410c; }
+    .p-critical { background: #fef2f2; color: #b91c1c; }
+
+    /* ===== TRACK ===== */
+    .track-input-row {
+      display: flex;
+      gap: 10px;
+    }
+
+    .track-input-row input {
+      flex: 1;
+      padding: 9px 12px;
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      font-size: 13px;
+      font-family: 'Inter', sans-serif;
+      outline: none;
+    }
+
+    .track-input-row input:focus {
+      border-color: var(--blue);
+    }
+
+    .track-result {
+      margin-top: 20px;
+    }
+
+    /* ===== TIMELINE ===== */
+    .timeline {
+      margin-top: 16px;
+    }
+
+    .tl-item {
+      display: flex;
+      gap: 14px;
+      margin-bottom: 14px;
+    }
+
+    .tl-left {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .tl-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: var(--blue);
+      flex-shrink: 0;
+      margin-top: 3px;
+    }
+
+    .tl-dot.done {
+      background: var(--light);
+    }
+
+    .tl-line {
+      width: 2px;
+      flex: 1;
+      background: var(--border);
+      margin: 4px 0;
+      min-height: 16px;
+    }
+
+    .tl-status {
+      font-size: 13px;
+      font-weight: 600;
+      text-transform: capitalize;
+    }
+
+    .tl-time {
+      font-size: 11px;
+      color: var(--light);
+      margin-top: 2px;
+    }
+
+    .tl-comment {
+      font-size: 12px;
+      color: var(--medium);
+      margin-top: 3px;
+    }
+
+    /* ===== PREDICTION BOX ===== */
+    .prediction-box {
+      background: #eff6ff;
+      border: 1px solid #bfdbfe;
+      border-radius: 8px;
+      padding: 14px 16px;
+      margin-top: 14px;
+    }
+
+    .prediction-box h4 {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--blue);
+      margin-bottom: 4px;
+    }
+
+    .prediction-box p {
+      font-size: 13px;
+      color: var(--medium);
+      margin-top: 3px;
+    }
+
+    /* ===== NOTIFICATIONS ===== */
+    .notif-item {
+      padding: 14px 20px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .notif-item:last-child {
+      border-bottom: none;
+    }
+
+    .notif-item.unread {
+      border-left: 3px solid var(--blue);
+      background: #f8faff;
+    }
+
+    .notif-msg {
+      font-size: 13px;
+      color: var(--text);
+    }
+
+    .notif-time {
+      font-size: 11px;
+      color: var(--light);
+      margin-top: 4px;
+    }
+
+    /* ===== EMPTY STATE ===== */
+    .empty {
+      text-align: center;
+      padding: 40px;
+      color: var(--light);
+      font-size: 13px;
+    }
+
+    .empty-icon {
+      font-size: 32px;
+      margin-bottom: 8px;
+    }
+
+    /* ===== RESPONSIVE ===== */
+    @media (max-width: 768px) {
+      .sidebar { display: none; }
+      .main { margin-left: 0; }
+      .stats-row { grid-template-columns: 1fr 1fr; }
+      .form-grid { grid-template-columns: 1fr; }
+      .form-full { grid-column: 1; }
+    }
+
+  </style>
+</head>
+<body>
+
+<div class="layout">
+
+  <!-- SIDEBAR -->
+  <aside class="sidebar">
+    <div class="sidebar-brand">
+      <h1> SmartInfra</h1>
+      <p>User Dashboard</p>
+    </div>
+
+    <nav class="sidebar-menu">
+      <div class="menu-label">Menu</div>
+      <button class="menu-btn active" onclick="showPanel('submit', this)">
+        Submit Complaint
+      </button>
+      <button class="menu-btn" onclick="showPanel('mycomplaints', this)">
+         My Complaints
+      </button>
+      <button class="menu-btn" onclick="showPanel('track', this)">
+         Track by Ticket
+      </button>
+      <button class="menu-btn" onclick="showPanel('notifications', this)">
+          Notifications
+      </button>
+    </nav>
+
+    <div class="sidebar-user">
+      <div class="avatar" id="avatarLetter">U</div>
+      <div>
+        <div class="avatar-name" id="userName">Loading...</div>
+        <div class="avatar-role">User</div>
+      </div>
+    </div>
+  </aside>
+
+  <!-- MAIN -->
+  <div class="main">
+
+    <!-- TOPBAR -->
+    <header class="topbar">
+      <div>
+        <h2 id="pageTitle">Submit a Complaint</h2>
+        <p id="pageSubtitle">Report an infrastructure issue in your campus</p>
+      </div>
+      <div class="topbar-right">
+        <button class="notif-btn" onclick="showPanel('notifications', document.querySelectorAll('.menu-btn')[3])">
+          🔔
+          <span class="notif-badge" id="notifBadge">0</span>
+        </button>
+        <button class="btn-logout" onclick="logout()">Sign Out</button>
+      </div>
+    </header>
+
+    <!-- CONTENT -->
+    <div class="content">
+
+      <!-- SUBMIT COMPLAINT -->
+      <div id="submitPanel" class="panel active">
+        <div class="card">
+          <div class="card-header">
+            <h3>New Complaint</h3>
+            <p>Fill in the details below to report an issue</p>
+          </div>
+          <div class="card-body">
+            <div id="submitAlert" class="alert"></div>
+
+            <div class="form-grid">
+
+              <div class="field form-full">
+                <label>Complaint Title</label>
+                <input type="text" id="title" placeholder="e.g. system damage in computer lab"/>
+              </div>
+
+              <div class="field">
+                <label>Category</label>
+                <select id="category">
+                  <option value="">Select category...</option>
+                </select>
+              </div>
+
+              <div class="field">
+                <label>Priority</label>
+                <select id="priority">
+                  <option value="low">Low</option>
+                  <option value="medium" selected>Medium</option>
+                  <option value="high">High</option>
+                  <option value="critical">Critical</option>
+                </select>
+              </div>
+
+              <div class="field form-full">
+                <label>Description</label>
+                <textarea id="description" placeholder="Describe the issue in detail..."></textarea>
+              </div>
+
+              <div class="field form-full">
+                <label> Pin Location on Map</label>
+                <div id="pickMap"></div>
+                <div id="locationDisplay">No location selected — click the map to pin</div>
+                <input type="hidden" id="lat"/>
+                <input type="hidden" id="lng"/>
+                <input type="text" id="locationAddress" placeholder="Or type address manually" style="margin-top: 8px"/>
+              </div>
+
+              <div class="field">
+                <label>Upload Image (Optional)</label>
+                <div class="upload-box" onclick="document.getElementById('imageFile').click()">
+                  <input type="file" id="imageFile" accept="image/*"/>
+                  <div class="upload-icon"></div>
+                  <div class="upload-text">Click to upload image</div>
+                  <div class="upload-hint" id="imgName">PNG, JPG up to 10MB</div>
+                </div>
+              </div>
+
+              <div class="field">
+                <label>Upload Video (Optional)</label>
+                <div class="upload-box" onclick="document.getElementById('videoFile').click()">
+                  <input type="file" id="videoFile" accept="video/*"/>
+                  <div class="upload-icon"></div>
+                  <div class="upload-text">Click to upload video</div>
+                  <div class="upload-hint" id="vidName">MP4, MOV up to 50MB</div>
+                </div>
+              </div>
+
+            </div>
+
+            <div style="margin-top: 20px">
+              <button class="btn-primary" onclick="submitComplaint()">Submit Complaint</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- MY COMPLAINTS -->
+      <div id="mycompaintsPanel" class="panel">
+        <div class="stats-row" style="margin-bottom: 20px">
+          <div class="stat-card">
+            <div class="stat-number" id="totalCount">—</div>
+            <div class="stat-label">Total</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-number" id="activeCount">—</div>
+            <div class="stat-label">Active</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-number" id="resolvedCount" style="color: var(--green)">—</div>
+            <div class="stat-label">Resolved</div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Ticket ID</th>
+                  <th>Title</th>
+                  <th>Category</th>
+                  <th>Priority</th>
+                  <th>Status</th>
+                  <th>Predicted Resolution</th>
+                  <th>Submitted</th>
+                </tr>
+              </thead>
+              <tbody id="complaintsTable">
+                <tr><td colspan="7" class="empty">Loading...</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- TRACK BY TICKET -->
+      <div id="trackPanel" class="panel">
+        <div class="card">
+          <div class="card-header">
+            <h3>Track Complaint</h3>
+            <p>Enter your ticket ID to see the current status</p>
+          </div>
+          <div class="card-body">
+            <div class="track-input-row">
+              <input type="text" id="ticketInput" placeholder="e.g. TKT-20240101-AB12"/>
+              <button class="btn-primary" onclick="trackComplaint()">Track</button>
+            </div>
+            <div id="trackResult" class="track-result"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- NOTIFICATIONS -->
+      <div id="notificationsPanel" class="panel">
+        <div class="card" id="notifList">
+          <div class="empty">
+            <div class="empty-icon">🔔</div>
+            <p>No notifications yet</p>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script>
+
+  const API = 'http://127.0.0.1:5000/api';
+  let selectedLat = null;
+  let selectedLng = null;
+  let pickMap     = null;
+  let mapMarker   = null;
+
+  const pageTitles = {
+    submit:        { h: 'Submit a Complaint',   p: 'Report an infrastructure issue in your campus' },
+    mycomplaints:  { h: 'My Complaints',         p: 'Track all your submitted complaints' },
+    track:         { h: 'Track by Ticket',        p: 'Enter your ticket ID to see real-time status' },
+    notifications: { h: 'Notifications',          p: 'Updates on your complaints' }
+  };
+
+  // ---- INIT ----
+  async function init() {
+    try {
+      const res  = await fetch(`${API}/me`, { credentials: 'include' });
+      const user = await res.json();
+      if (!user.id) {
+        window.location.href = 'index.html';
+        return;
+      }
+      document.getElementById('userName').textContent     = user.full_name;
+      document.getElementById('avatarLetter').textContent = user.full_name.charAt(0).toUpperCase();
+      loadCategories();
+      loadNotifications();
+      setTimeout(initMap, 100);
+    } catch (e) {
+      window.location.href = 'index.html';
+    }
+  }
+
+  // ---- MAP ----
+  function initMap() {
+    if (pickMap) return;
+      pickMap = L.map('pickMap').setView([13.0827, 80.2707], 13);    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+      attribution: '© OpenStreetMap contributors'
+    }).addTo(pickMap);
+
+    pickMap.on('click', function (e) {
+      selectedLat = e.latlng.lat.toFixed(6);
+      selectedLng = e.latlng.lng.toFixed(6);
+      document.getElementById('lat').value = selectedLat;
+      document.getElementById('lng').value = selectedLng;
+      document.getElementById('locationDisplay').textContent = ` Lat: ${selectedLat}, Lng: ${selectedLng}`;
+      if (mapMarker) pickMap.removeLayer(mapMarker);
+      mapMarker = L.marker(e.latlng).addTo(pickMap);
+    });
+
+    if (navigator.geolocation) {
+      navigator.geolocation.getCurrentPosition(pos => {
+        pickMap.setView([pos.coords.latitude, pos.coords.longitude], 13);
+      });
+    }
+  }
+
+  // ---- LOAD CATEGORIES ----
+  async function loadCategories() {
+    try {
+      const res  = await fetch(`${API}/categories`, { credentials: 'include' });
+      const cats = await res.json();
+      const sel  = document.getElementById('category');
+      cats.forEach(c => {
+        const opt   = document.createElement('option');
+        opt.value   = c.id;
+        opt.textContent = c.name;
+        sel.appendChild(opt);
+      });
+    } catch (e) {}
+  }
+
+  // ---- SWITCH PANEL ----
+  function showPanel(name, btn) {
+    document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+    document.querySelectorAll('.menu-btn').forEach(b => b.classList.remove('active'));
+    document.getElementById(name + 'Panel').classList.add('active');
+    if (btn) btn.classList.add('active');
+
+    document.getElementById('pageTitle').textContent    = pageTitles[name].h;
+    document.getElementById('pageSubtitle').textContent = pageTitles[name].p;
+
+    if (name === 'mycomplaints')  loadMyComplaints();
+    if (name === 'notifications') loadNotifications();
+    if (name === 'submit')        setTimeout(initMap, 100);
+  }
+
+  // ---- FILE NAME DISPLAY ----
+  document.getElementById('imageFile').addEventListener('change', function () {
+    document.getElementById('imgName').textContent = this.files[0]?.name || 'PNG, JPG up to 10MB';
+  });
+
+  document.getElementById('videoFile').addEventListener('change', function () {
+    document.getElementById('vidName').textContent = this.files[0]?.name || 'MP4, MOV up to 50MB';
+  });
+
+  // ---- SUBMIT COMPLAINT ----
+  async function submitComplaint() {
+    const title       = document.getElementById('title').value.trim();
+    const description = document.getElementById('description').value.trim();
+    const category_id = document.getElementById('category').value;
+    const priority    = document.getElementById('priority').value;
+
+    if (!title || !description || !category_id) {
+      return showAlert('submitAlert', 'Please fill in title, description and category.', 'error');
+    }
+
+    const formData = new FormData();
+    formData.append('title', title);
+    formData.append('description', description);
+    formData.append('category_id', category_id);
+    formData.append('priority', priority);
+
+    if (selectedLat) {
+      formData.append('latitude', selectedLat);
+      formData.append('longitude', selectedLng);
+    }
+
+    const addr = document.getElementById('locationAddress').value.trim();
+    if (addr) formData.append('location_address', addr);
+
+    const img = document.getElementById('imageFile').files[0];
+    const vid = document.getElementById('videoFile').files[0];
+    if (img) formData.append('image', img);
+    if (vid) formData.append('video', vid);
+
+    const btn = document.querySelector('#submitPanel .btn-primary');
+    btn.disabled    = true;
+    btn.textContent = 'Submitting...';
+
+    try {
+      const res  = await fetch(`${API}/complaints`, {
+        method: 'POST',
+        credentials: 'include',
+        body: formData
+      });
+      const data = await res.json();
+
+      if (!res.ok) {
+        showAlert('submitAlert', data.error, 'error');
+        return;
+      }
+
+      showAlert('submitAlert',
+        `✅ Complaint submitted! Ticket: ${data.ticket_id} | Expected resolution: ${data.predicted_resolution_date}`,
+        'success'
+      );
+
+      // Reset form
+      document.getElementById('title').value           = '';
+      document.getElementById('description').value     = '';
+      document.getElementById('locationAddress').value = '';
+      document.getElementById('locationDisplay').textContent = 'No location selected — click the map to pin';
+      document.getElementById('imgName').textContent = 'PNG, JPG up to 10MB';
+      document.getElementById('vidName').textContent = 'MP4, MOV up to 50MB';
+
+      if (mapMarker) { pickMap.removeLayer(mapMarker); mapMarker = null; }
+      selectedLat = null;
+      selectedLng = null;
+
+    } catch (e) {
+      showAlert('submitAlert', 'Submission failed. Check your connection.', 'error');
+    } finally {
+      btn.disabled    = false;
+      btn.textContent = 'Submit Complaint';
+    }
+  }
+
+  // ---- MY COMPLAINTS ----
+  async function loadMyComplaints() {
+    try {
+      const res        = await fetch(`${API}/complaints/my`, { credentials: 'include' });
+      const complaints = await res.json();
+
+      const total    = complaints.length;
+      const resolved = complaints.filter(c => c.status === 'resolved' || c.status === 'closed').length;
+      const active   = total - resolved;
+
+      document.getElementById('totalCount').textContent    = total;
+      document.getElementById('activeCount').textContent   = active;
+      document.getElementById('resolvedCount').textContent = resolved;
+
+      const tbody = document.getElementById('complaintsTable');
+
+      if (!complaints.length) {
+        tbody.innerHTML = '<tr><td colspan="7" class="empty">No complaints submitted yet</td></tr>';
+        return;
+      }
+
+      tbody.innerHTML = complaints.map(c => `
+        <tr>
+          <td><code style="font-size:12px; color:var(--blue)">${c.ticket_id}</code></td>
+          <td>${c.title}</td>
+          <td>${c.category_name}</td>
+          <td><span class="badge p-${c.priority}">${c.priority}</span></td>
+          <td><span class="badge ${statusClass(c.status)}">${c.status.replace('_', ' ')}</span></td>
+          <td style="color:var(--blue); font-size:13px">${c.predicted_resolution_date || '—'}</td>
+          <td style="color:var(--light); font-size:12px">${new Date(c.created_at).toLocaleDateString()}</td>
+        </tr>
+      `).join('');
+
+    } catch (e) {
+      console.error(e);
+    }
+  }
+
+  // ---- TRACK COMPLAINT ----
+  async function trackComplaint() {
+    const ticketId = document.getElementById('ticketInput').value.trim().toUpperCase();
+    if (!ticketId) return;
+
+    const result = document.getElementById('trackResult');
+    result.innerHTML = '<p style="color:var(--light); margin-top:16px; font-size:13px">Searching...</p>';
+
+    try {
+      const res  = await fetch(`${API}/complaints/track/${ticketId}`, { credentials: 'include' });
+      const data = await res.json();
+
+      if (!res.ok) {
+        result.innerHTML = `<p style="color:var(--red); margin-top:16px; font-size:13px">❌ ${data.error}</p>`;
+        return;
+      }
+
+      const c       = data.complaint;
+      const history = data.history;
+
+      result.innerHTML = `
+        <div style="margin-top: 20px; border: 1px solid var(--border); border-radius: 10px; overflow: hidden">
+
+          <div style="padding: 16px 20px; border-bottom: 1px solid var(--border); display:flex; justify-content:space-between; align-items:center">
+            <div>
+              <h3 style="font-size:15px; font-weight:600">${c.title}</h3>
+              <p style="font-size:12px; color:var(--light); margin-top:3px">${c.category_name} &bull; Submitted by ${c.user_name}</p>
+            </div>
+            <span class="badge ${statusClass(c.status)}">${c.status.replace('_', ' ')}</span>
+          </div>
+
+          <div style="padding: 16px 20px; border-bottom: 1px solid var(--border)">
+            <p style="font-size:13px; color:var(--medium)">${c.description}</p>
+            <div class="prediction-box">
+              <h4> AI Prediction</h4>
+              <p>Expected resolution: <strong>${c.predicted_resolution_date || 'N/A'}</strong></p>
+              <p>SLA Deadline: ${c.sla_deadline || 'N/A'}</p>
+            </div>
+          </div>
+
+          <div style="padding: 16px 20px">
+            <h4 style="font-size:13px; font-weight:600; margin-bottom:14px">Status Timeline</h4>
+            <div class="timeline">
+              ${history.map((h, i) => `
+                <div class="tl-item">
+                  <div class="tl-left">
+                    <div class="tl-dot ${i < history.length - 1 ? 'done' : ''}"></div>
+                    ${i < history.length - 1 ? '<div class="tl-line"></div>' : ''}
+                  </div>
+                  <div>
+                    <div class="tl-status">${h.new_status.replace('_', ' ')}</div>
+                    <div class="tl-time">${new Date(h.changed_at).toLocaleString()} &bull; ${h.changed_by_name}</div>
+                    ${h.comment ? `<div class="tl-comment">${h.comment}</div>` : ''}
+                  </div>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+
+        </div>
+      `;
+
+    } catch (e) {
+      result.innerHTML = '<p style="color:var(--red); margin-top:16px; font-size:13px">Error fetching complaint</p>';
+    }
+  }
+
+  // ---- NOTIFICATIONS ----
+  async function loadNotifications() {
+    try {
+      const res    = await fetch(`${API}/notifications`, { credentials: 'include' });
+      const notifs = await res.json();
+
+      const unread = notifs.filter(n => !n.is_read).length;
+      const badge  = document.getElementById('notifBadge');
+
+      if (unread > 0) {
+        badge.style.display = 'flex';
+        badge.textContent   = unread;
+      } else {
+        badge.style.display = 'none';
+      }
+
+      const list = document.getElementById('notifList');
+
+      if (!notifs.length) {
+        list.innerHTML = '<div class="empty"><div class="empty-icon">🔔</div><p>No notifications yet</p></div>';
+        return;
+      }
+
+      list.innerHTML = notifs.map(n => `
+        <div class="notif-item ${!n.is_read ? 'unread' : ''}">
+          <div class="notif-msg">${n.message}</div>
+          <div class="notif-time">${new Date(n.created_at).toLocaleString()}</div>
+        </div>
+      `).join('');
+
+      // Mark all as read
+      fetch(`${API}/notifications/read`, { method: 'PUT', credentials: 'include' });
+
+    } catch (e) {}
+  }
+
+  // ---- HELPERS ----
+  function statusClass(status) {
+    const map = {
+      submitted:    's-submitted',
+      under_review: 's-review',
+      in_progress:  's-progress',
+      resolved:     's-resolved',
+      escalated:    's-escalated',
+      closed:       's-closed'
+    };
+    return map[status] || 's-submitted';
+  }
+
+  function showAlert(id, msg, type) {
+    const el      = document.getElementById(id);
+    el.textContent = msg;
+    el.className  = `alert ${type}`;
+    el.style.display = 'block';
+    setTimeout(() => el.style.display = 'none', 6000);
+  }
+
+  async function logout() {
+    await fetch(`${API}/logout`, { method: 'POST', credentials: 'include' });
+    window.location.href = 'index.html';
+  }
+
+  init();
+
+</script>
+</body>
+</html>
